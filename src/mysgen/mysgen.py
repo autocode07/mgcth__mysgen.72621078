@@ -423,6 +423,10 @@ class MySGEN:
         if item_type == "posts":
             data = self.posts
         elif item_type == "pages":
+            raise NotImplementedError(
+                "Item type {item_type} not implemented.".format(item_type=item_type)
+            )
+        else:
             data = self.pages
             posts_metadata = [
                 p.meta for _, p in self.posts.items() if p.meta["status"] == "published"
@@ -432,10 +436,6 @@ class MySGEN:
             )
             base["pages"] = self.pages
             base["articles"] = posts_metadata
-        else:
-            raise NotImplementedError(
-                "Item type {item_type} not implemented.".format(item_type=item_type)
-            )
 
         for _, item_object in data.items():
             if item_object.meta["status"] == "published":

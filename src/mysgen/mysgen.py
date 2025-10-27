@@ -501,14 +501,44 @@ class MySGEN:
             meta: metadata of item
             content: content of item as string
         """
-        with open(item_path, "r") as file:
-            content = self.markdown.convert(file.read())
-            meta = self._format_metadata(defaultdict(lambda: "", self.markdown.Meta))
-            meta["path"] = relpath(item_path, self.base["src_path"])
-            meta["path"] = meta["path"].replace(".md", "")
-            self.markdown.reset()
-
-        return meta, content
+        with open(item_path, 'r', encoding='utf-8') as file:
+            lines = file.readlines()
+    
+        meta = defaultdict(list)
+        content_lines = []
+        in_frontmatter = False
+        frontmatter_ended = False
+    
+        for line in lines:
+            line = line.rstrip('\n')
+        
+            if line == '---' and not in_frontmatter and not frontmatter_ended:
+                in_frontmatter = True
+                continue
+            elif line == '---' and in_frontmatter:
+                in_frontmatter = False
+                frontmatter_ended = True
+                continue
+        
+            if in_frontmatter:
+                if ':' in line:
+                    key, value = line.split(':', 1)
+                    key = key.strip()
+                    value = value.strip()
+                    meta[key].append(value)
+            else:
+                if frontmatter_ended or not line.startswith('---'):
+                    content_lines.append(line)
+    
+        # Join content and convert markdown to HTML
+        markdown_content = '\n'.join(content_lines)
+        html_content = self.markdown.convert(markdown_content)
+    
+        # Format metadata and set path
+        meta = self._format_metadata(meta)
+        meta['path'] = relpath(item_path, self.base['src_path']).replace('.md', '')
+    
+        return meta, html_content
 
 
 def build() -> None:

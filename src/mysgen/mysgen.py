@@ -157,7 +157,6 @@ class ImagePost(Post):
         """
         self.copy()
         self.meta["thumbnail_size"] = base["thumbnail_size"]
-        self.meta["thumbnails"] = []
         self.meta["image_paths"] = []
         for to_image in glob.glob(join(self.to_path, "*.*")):
             if not isfile(to_image):

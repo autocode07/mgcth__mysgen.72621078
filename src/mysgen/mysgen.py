@@ -409,16 +409,10 @@ class MySGEN:
                     self.posts[item] = Post(meta, content, src_path, build_path)
 
     def process(self, item_type: str) -> None:
-        """
-        Process items based on type.
 
-        Args:
-            item_type: type of item to process
-
-        Raises:
-            NotImplementedError
-        """
-        base = self.base.copy()
+        for _, item_object in data.items():
+            if item_object.meta["status"] == "published":
+                item_object.process(base, self.template)
 
         if item_type == "posts":
             data = self.posts
@@ -436,10 +430,16 @@ class MySGEN:
             raise NotImplementedError(
                 "Item type {item_type} not implemented.".format(item_type=item_type)
             )
+        """
+        Process items based on type.
 
-        for _, item_object in data.items():
-            if item_object.meta["status"] == "published":
-                item_object.process(base, self.template)
+        Args:
+            item_type: type of item to process
+
+        Raises:
+            NotImplementedError
+        """
+        base = self.base.copy()
 
     def copy_s3(self) -> None:
         """Copy files from s3 in one go."""

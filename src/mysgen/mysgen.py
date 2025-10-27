@@ -303,7 +303,7 @@ class DataPage(Page):
 class MySGEN:
     """MySGEN class."""
 
-    def __init__(self, config_file: str = CONFIG_FILE) -> None:
+    def __init__(self, config_file: str=CONFIG_FILE) ->None:
         """
         Initialise MySGEN object.
 
@@ -311,11 +311,11 @@ class MySGEN:
             config_file: path to config file
         """
         self.config_file = config_file
-        self.base: dict[str, Any] = {}
-        self.template: dict[str, Template] = {}
-        self.posts: dict[str, Any] = {}
-        self.pages: dict[str, Any] = {}
-        self.markdown: Any = None
+        self.template = {}
+        self.posts = {}
+        self.pages = {}
+        self.base = {}
+        self.markdown = None
 
     def build(self) -> None:
         """Build site."""

@@ -303,59 +303,6 @@ class DataPage(Page):
 class MySGEN:
     """MySGEN class."""
 
-    def __init__(self, config_file: str = CONFIG_FILE) -> None:
-        """
-        Initialise MySGEN object.
-
-        Args:
-            config_file: path to config file
-        """
-        self.config_file = config_file
-        self.base: dict[str, Any] = {}
-        self.template: dict[str, Template] = {}
-        self.posts: dict[str, Any] = {}
-        self.pages: dict[str, Any] = {}
-        self.markdown: Any = None
-
-    def build(self) -> None:
-        """Build site."""
-        self.set_base_config()
-
-        if self.base["s3-bucket"]:
-            self.copy_s3()
-
-        self.define_environment()
-        self.find_and_parse("posts")
-        self.find_and_parse("pages")
-        self.build_menu()
-        self.process("posts")
-        self.process("pages")
-
-    def set_base_config(self) -> None:
-        """Set base configuration."""
-        with open(self.config_file, "r") as file:
-            self.base = json.loads(file.read(), object_pairs_hook=OrderedDict)
-
-        self.base["tags"] = []
-        self.base["categories"] = []
-        self.base["build_date"] = datetime(TODAY.year, TODAY.month, TODAY.day)
-
-    def define_environment(self) -> None:
-        """Define Jinja environment."""
-        templates_path = join(self.base["theme_path"], TEMPLATES)
-        env = Environment(  # nosec
-            loader=FileSystemLoader(templates_path),  # nosec
-            trim_blocks=True,  # nosec
-            lstrip_blocks=True,  # nosec
-        )  # nosec
-
-        for file in scandir(templates_path):
-            if file.is_file() and ".html" in file.name:
-                page_type, _ = file.name.split(".")
-                self.template[page_type] = env.get_template(file.name)
-
-        self.markdown = markdown.Markdown(extensions=self.base["markdown_extensions"])
-
     def build_menu(self) -> None:
         """Build the main menu based on pages."""
         names = list(self.base["menuitems"].keys())
@@ -366,80 +313,6 @@ class MySGEN:
                 self.base["menuitems"][name] = name
 
         self.base["js_menu"] = list(self.base["menuitems"].keys())
-
-    def find_and_parse(self, item_type: str) -> None:
-        """
-        Find and parse items.
-
-        Args:
-            item_type: type of item to process
-
-        Raises:
-            NotImplementedError
-            FileNotFoundError
-        """
-        if item_type != "posts" and item_type != "pages":
-            raise NotImplementedError(
-                "Item type {item_type} not implemented.".format(item_type=item_type)
-            )
-
-        src_path = self.base["src_path"]
-        build_path = self.base["build_path"]
-        all_item_paths = glob.glob(join(src_path, item_type, "*.md"))
-        if not all_item_paths:
-            raise FileNotFoundError(
-                "Item {item_type} not found.".format(item_type=item_type)
-            )
-
-        for item_path in all_item_paths:
-            item = item_path.split("/")[-1]
-            meta, content = self._parse(item_path)
-
-            if item_type == "pages":
-                if "data" in meta and meta["data"] is not False:
-                    self.pages[item] = DataPage(meta, content, src_path, build_path)
-                else:
-                    self.pages[item] = Page(meta, content, src_path, build_path)
-            else:
-                if "image" in meta and meta["image"] is not False:
-                    self.posts[item] = ImagePost(meta, content, src_path, build_path)
-                elif "data" in meta and meta["data"] is not False:
-                    self.posts[item] = DataPost(meta, content, src_path, build_path)
-                else:
-                    self.posts[item] = Post(meta, content, src_path, build_path)
-
-    def process(self, item_type: str) -> None:
-        """
-        Process items based on type.
-
-        Args:
-            item_type: type of item to process
-
-        Raises:
-            NotImplementedError
-        """
-        base = self.base.copy()
-
-        if item_type == "posts":
-            data = self.posts
-        elif item_type == "pages":
-            data = self.pages
-            posts_metadata = [
-                p.meta for _, p in self.posts.items() if p.meta["status"] == "published"
-            ]
-            posts_metadata = sorted(
-                posts_metadata, key=lambda x: x["date"], reverse=True  # type: ignore
-            )
-            base["pages"] = self.pages
-            base["articles"] = posts_metadata
-        else:
-            raise NotImplementedError(
-                "Item type {item_type} not implemented.".format(item_type=item_type)
-            )
-
-        for _, item_object in data.items():
-            if item_object.meta["status"] == "published":
-                item_object.process(base, self.template)
 
     def copy_s3(self) -> None:
         """Copy files from s3 in one go."""
@@ -490,6 +363,61 @@ class MySGEN:
 
         return meta
 
+    def __init__(self, config_file: str = CONFIG_FILE) -> None:
+        """
+        Initialise MySGEN object.
+
+        Args:
+            config_file: path to config file
+        """
+        self.config_file = config_file
+        self.base: dict[str, Any] = {}
+        self.template: dict[str, Template] = {}
+        self.posts: dict[str, Any] = {}
+        self.pages: dict[str, Any] = {}
+        self.markdown: Any = None
+
+    def find_and_parse(self, item_type: str) -> None:
+        """
+        Find and parse items.
+
+        Args:
+            item_type: type of item to process
+
+        Raises:
+            NotImplementedError
+            FileNotFoundError
+        """
+        if item_type != "posts" and item_type != "pages":
+            raise NotImplementedError(
+                "Item type {item_type} not implemented.".format(item_type=item_type)
+            )
+
+        src_path = self.base["src_path"]
+        build_path = self.base["build_path"]
+        all_item_paths = glob.glob(join(src_path, item_type, "*.md"))
+        if not all_item_paths:
+            raise FileNotFoundError(
+                "Item {item_type} not found.".format(item_type=item_type)
+            )
+
+        for item_path in all_item_paths:
+            item = item_path.split("/")[-1]
+            meta, content = self._parse(item_path)
+
+            if item_type == "pages":
+                if "data" in meta and meta["data"] is not False:
+                    self.pages[item] = DataPage(meta, content, src_path, build_path)
+                else:
+                    self.pages[item] = Page(meta, content, src_path, build_path)
+            else:
+                if "image" in meta and meta["image"] is not False:
+                    self.posts[item] = ImagePost(meta, content, src_path, build_path)
+                elif "data" in meta and meta["data"] is not False:
+                    self.posts[item] = DataPost(meta, content, src_path, build_path)
+                else:
+                    self.posts[item] = Post(meta, content, src_path, build_path)
+
     def _parse(self, item_path: str) -> tuple[defaultdict[str, Any], str]:
         """
         Parse items.
@@ -509,6 +437,78 @@ class MySGEN:
             self.markdown.reset()
 
         return meta, content
+
+    def build(self) -> None:
+        """Build site."""
+        self.set_base_config()
+
+        if self.base["s3-bucket"]:
+            self.copy_s3()
+
+        self.define_environment()
+        self.find_and_parse("posts")
+        self.find_and_parse("pages")
+        self.build_menu()
+        self.process("posts")
+        self.process("pages")
+
+    def define_environment(self) -> None:
+        """Define Jinja environment."""
+        templates_path = join(self.base["theme_path"], TEMPLATES)
+        env = Environment(  # nosec
+            loader=FileSystemLoader(templates_path),  # nosec
+            trim_blocks=True,  # nosec
+            lstrip_blocks=True,  # nosec
+        )  # nosec
+
+        for file in scandir(templates_path):
+            if file.is_file() and ".html" in file.name:
+                page_type, _ = file.name.split(".")
+                self.template[page_type] = env.get_template(file.name)
+
+        self.markdown = markdown.Markdown(extensions=self.base["markdown_extensions"])
+
+    def set_base_config(self) -> None:
+        """Set base configuration."""
+        with open(self.config_file, "r") as file:
+            self.base = json.loads(file.read(), object_pairs_hook=OrderedDict)
+
+        self.base["tags"] = []
+        self.base["categories"] = []
+        self.base["build_date"] = datetime(TODAY.year, TODAY.month, TODAY.day)
+
+    def process(self, item_type: str) -> None:
+        """
+        Process items based on type.
+
+        Args:
+            item_type: type of item to process
+
+        Raises:
+            NotImplementedError
+        """
+        base = self.base.copy()
+
+        if item_type == "posts":
+            data = self.posts
+        elif item_type == "pages":
+            data = self.pages
+            posts_metadata = [
+                p.meta for _, p in self.posts.items() if p.meta["status"] == "published"
+            ]
+            posts_metadata = sorted(
+                posts_metadata, key=lambda x: x["date"], reverse=True  # type: ignore
+            )
+            base["pages"] = self.pages
+            base["articles"] = posts_metadata
+        else:
+            raise NotImplementedError(
+                "Item type {item_type} not implemented.".format(item_type=item_type)
+            )
+
+        for _, item_object in data.items():
+            if item_object.meta["status"] == "published":
+                item_object.process(base, self.template)
 
 
 def build() -> None:

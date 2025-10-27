@@ -88,9 +88,8 @@ class Item:
 class Post(Item):
     """Post class."""
 
-    def __init__(
-        self, meta: defaultdict[str, Any], content: str, src_path: str, build_path: str
-    ) -> None:
+    def __init__(self, meta: defaultdict[str, Any], content: str, src_path:
+        str, build_path: str) ->None:
         """
         Initialise post object.
 
@@ -102,11 +101,8 @@ class Post(Item):
         """
         super().__init__(meta, content, src_path, build_path)
 
-    def process(
-        self,
-        base: dict[str, Any],
-        template: dict[str, Template],
-    ) -> None:
+    def process(self, base: dict[str, Any], template: dict[str, Template]
+        ) ->None:
         """
         Process all published posts.
 
@@ -114,13 +110,8 @@ class Post(Item):
             base: base variables, copy
             template: available templates dictionary
         """
-        base["meta"] = self.meta
-        self._patch_content(base["post_url"], join("/", self.meta["path"]))
-        base["article_content"] = self.content
-        base["page"] = base["home"]
-        base["page_name"] = INDEX.split(".")[0]
-
-        super().abstract_process(base, template["article"])
+        self._patch_content(base["build_date_template"], str(base["build_date"]))
+        super().abstract_process(base, template[self.meta["type"]])
 
 
 class ImagePost(Post):

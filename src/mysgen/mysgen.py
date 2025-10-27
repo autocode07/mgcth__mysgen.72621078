@@ -159,12 +159,6 @@ class ImagePost(Post):
         self.meta["thumbnail_size"] = base["thumbnail_size"]
         self.meta["thumbnails"] = []
         self.meta["image_paths"] = []
-        for to_image in glob.glob(join(self.to_path, "*.*")):
-            if not isfile(to_image):
-                continue
-
-            self.meta["image_paths"].append(split(to_image)[-1])
-            self._resize_image(to_image)
 
         super().process(base, template)
 

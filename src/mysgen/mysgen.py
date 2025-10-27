@@ -349,11 +349,6 @@ class MySGEN:
             lstrip_blocks=True,  # nosec
         )  # nosec
 
-        for file in scandir(templates_path):
-            if file.is_file() and ".html" in file.name:
-                page_type, _ = file.name.split(".")
-                self.template[page_type] = env.get_template(file.name)
-
         self.markdown = markdown.Markdown(extensions=self.base["markdown_extensions"])
 
     def build_menu(self) -> None:

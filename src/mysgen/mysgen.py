@@ -397,9 +397,9 @@ class MySGEN:
 
             if item_type == "pages":
                 if "data" in meta and meta["data"] is not False:
-                    self.pages[item] = DataPage(meta, content, src_path, build_path)
-                else:
                     self.pages[item] = Page(meta, content, src_path, build_path)
+                else:
+                    self.pages[item] = DataPage(meta, content, src_path, build_path)
             else:
                 if "image" in meta and meta["image"] is not False:
                     self.posts[item] = ImagePost(meta, content, src_path, build_path)

@@ -210,11 +210,7 @@ class DataPost(Post):
         self.from_path = join(self.src_path, "data", path)
         self.to_path = join(self.build_path, self.meta["path"], "data")
 
-    def process(
-        self,
-        base: dict[str, Any],
-        template: dict[str, Template],
-    ) -> None:
+    def process(self, base: dict[str, Any], template: dict[str, Template]) ->None:
         """
         Process all published posts.
 

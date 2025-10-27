@@ -176,16 +176,6 @@ class ImagePost(Post):
             image: image path
         """
         with Image.open(image) as img:
-            if max(img.size) > min(self.meta["thumbnail_size"]):
-                img.thumbnail(
-                    self.meta["thumbnail_size"],
-                    resample=Image.Resampling.LANCZOS,
-                )
-
-                path, file_id = split(image)
-                im_name_split = file_id.split(".")
-                image = im_name_split[0] + "_small." + im_name_split[1]
-                img.save(join(path, image), quality=95)
 
             self.meta["thumbnails"].append(image)
 

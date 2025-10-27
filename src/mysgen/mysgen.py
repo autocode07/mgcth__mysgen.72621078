@@ -193,9 +193,8 @@ class ImagePost(Post):
 class DataPost(Post):
     """Data post."""
 
-    def __init__(
-        self, meta: defaultdict[str, Any], content: str, src_path: str, build_path: str
-    ) -> None:
+    def __init__(self, meta: defaultdict[str, Any], content: str, src_path: str,
+        build_path: str) ->None:
         """
         Initialise post object.
 

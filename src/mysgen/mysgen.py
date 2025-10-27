@@ -358,14 +358,14 @@ class MySGEN:
 
     def build_menu(self) -> None:
         """Build the main menu based on pages."""
-        names = list(self.base["menuitems"].keys())
+
+        self.base["js_menu"] = list(self.base["menuitems"].keys())
         for page in self.pages:
             name = page.split(".")[0]
 
             if name not in names:
                 self.base["menuitems"][name] = name
-
-        self.base["js_menu"] = list(self.base["menuitems"].keys())
+        names = list(self.base["menuitems"].keys())
 
     def find_and_parse(self, item_type: str) -> None:
         """
